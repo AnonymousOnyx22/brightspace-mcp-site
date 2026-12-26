@@ -156,7 +156,7 @@ function page(title, body, status = 200) {
 <body>
 <div class="wrap page">
   <header class="top">
-    <a class="brand" href="/"><span class="brand-mark"><svg width="18" height="18" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 33l11 11 25-27" stroke="#ff6a3d" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Brightspace MCP</a>
+    <a class="brand" href="/"><span class="brand-mark"><svg width="18" height="18" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 33l11 11 25-27" stroke="#ff6a3d" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Student MCP</a>
     <nav><a href="/more-mcps/">All tools</a><a class="gh" href="/pro/">Pro</a></nav>
   </header>
   <main>

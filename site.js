@@ -85,4 +85,20 @@
     }, { passive: true });
     document.addEventListener("pointerleave", function () { tx = 0; ty = 0; kick(); });
   }
+
+  // School platform picker on the Student MCP home page.
+  var lmsPicker = document.querySelector("[data-lms-picker]");
+  if (lmsPicker) {
+    var lmsTabs = lmsPicker.querySelectorAll("[data-lms]");
+    var showLms = function (lms) {
+      lmsTabs.forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-lms") === lms ? "true" : "false"); });
+      lmsPicker.querySelectorAll("[data-lms-panel]").forEach(function (panel) { panel.hidden = panel.getAttribute("data-lms-panel") !== lms; });
+    };
+    lmsTabs.forEach(function (b) { b.addEventListener("click", function () { showLms(b.getAttribute("data-lms")); }); });
+    document.querySelectorAll("[data-lms-jump]").forEach(function (a) {
+      a.addEventListener("click", function () { showLms(a.getAttribute("data-lms-jump")); });
+    });
+    var wanted = (location.hash.match(/^#setup-(brightspace|canvas|moodle|classroom)$/) || [])[1];
+    if (wanted) showLms(wanted);
+  }
 })();

@@ -217,3 +217,32 @@ test("site copy, redirects and waitlist form", () => {
   assert.match(home, /href="\/pro\/"/);
   assert.match(home, /analytics\.js/);
 });
+
+test("home page leads as the unified Student MCP hub", () => {
+  const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(home, /<title>Student MCP:/);
+  assert.match(home, /<\/span>Student MCP<\/a>/);
+  assert.doesNotMatch(home, /<h1[^>]*>Brightspace MCP/);
+  for (const lms of ["Brightspace", "Canvas", "Moodle", "Google Classroom"]) assert.ok(home.includes(lms), lms);
+  for (const id of ["brightspace", "canvas", "moodle", "classroom"]) {
+    assert.ok(home.includes(`data-lms="${id}"`), `tab ${id}`);
+    assert.ok(home.includes(`data-lms-panel="${id}"`), `panel ${id}`);
+  }
+  assert.match(home, /npx -y brightspace-d2l-mcp setup/);
+  assert.match(home, /npx -y canvas-lms-student-mcp setup/);
+  for (const pkg of ["gpa-calculator-mcp", "student-citations-mcp", "study-planner-mcp", "paper-finder-student-mcp", "syllabus-calendar-mcp", "bibtex-reference-manager-mcp", "open-textbook-finder-mcp", "stem-calc-student-mcp", "essay-stats-mcp", "job-tracker-student-mcp"]) {
+    assert.ok(home.includes(pkg), pkg);
+  }
+  assert.match(home, /\$9 CAD/);
+  assert.match(home, /\$19 CAD/);
+  assert.match(home, /href="\/brightspace-mcp\/"/);
+  assert.match(home, /href="\/schools\/"/);
+  const js = readFileSync(new URL("../site.js", import.meta.url), "utf8");
+  assert.match(js, /data-lms-picker/);
+});
+
+test("Brightspace deep-dive and school pages still exist", () => {
+  for (const f of ["../brightspace-mcp/index.html", "../schools/index.html", "../schools/waterloo/index.html"]) {
+    assert.ok(readFileSync(new URL(f, import.meta.url), "utf8").includes("Brightspace"), f);
+  }
+});
