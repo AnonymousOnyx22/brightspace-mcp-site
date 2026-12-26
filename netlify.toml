@@ -56,20 +56,5 @@
     Content-Type = "text/plain; charset=utf-8"
     Cache-Control = "public, max-age=300"
 
-# The old paid plan is gone. Everything is free now.
-[[redirects]]
-  from = "/pro"
-  to = "/"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/pro/*"
-  to = "/"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/api/*"
-  to = "/"
-  status = 301
+# Pro lives at /pro/. Functions in netlify/functions/pro.mjs serve
+# /api/checkout, /api/license, /api/manage, /api/pro-status, /api/event and /pro/activate.
