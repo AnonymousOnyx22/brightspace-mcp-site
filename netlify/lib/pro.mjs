@@ -256,6 +256,26 @@ async function completedPass(sessionId) {
   return { session, key: licenseKeyForSession(sessionId) };
 }
 
+const PRO_PACKAGE_URL = () => `${publicUrl()}/pro/brightspace-mcp-pro.tgz`;
+
+const cmdBox = (command) =>
+  `<div class="cmd"><span class="p">$</span><span>${esc(command)}</span><button class="copy" type="button" data-copy="${esc(command)}" aria-label="Copy command"><span>Copy</span></button></div>`;
+
+/** Install steps shown on /pro/activate under the key. */
+export function setupSteps(key) {
+  const run = `npx -y ${PRO_PACKAGE_URL()}`;
+  return `
+      <h2>Set up Pro</h2>
+      <p class="note">Open Terminal on Mac or PowerShell on Windows. You need <a href="https://nodejs.org/" rel="noopener">Node.js 20 or newer</a>.</p>
+      <p><b>1. Sign in to Brightspace and turn on your pass.</b></p>
+      ${cmdBox(`${run} setup --key ${key}`)}
+      <p class="note">Only use Canvas, Moodle or Google Classroom? Run <code>${esc(`${run} activate ${key}`)}</code> instead.</p>
+      <p><b>2. Check that Pro is on.</b> This shows your pass and your calendar link.</p>
+      ${cmdBox(`${run} pro status`)}
+      <p><b>3. Optional: get alerts on your phone.</b> Install the free ntfy app and pick a private topic name.</p>
+      ${cmdBox(`${run} pro notify ntfy your-private-topic`)}`;
+}
+
 export async function activatePage(req) {
   const sessionId = new URL(req.url).searchParams.get("session_id") || "";
   if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return problem("Missing payment", "This page needs the link Stripe sent you back with.");
@@ -277,7 +297,8 @@ export async function activatePage(req) {
       <h1>You're in. Here's your Pro key.</h1>
       <p class="lede">This was a one-time payment. Nothing renews and there is nothing to cancel.</p>
       <div class="cmd big"><span class="p">key</span><span>${esc(key)}</span><button class="copy" type="button" data-copy="${esc(key)}"><span>Copy</span></button></div>
-      <p class="note">Save this key. You'll use it to turn on Pro alerts and your live calendar feed. The free local MCP servers keep working without any key.</p>
+      <p class="note">Save this key. The free local MCP servers keep working without any key.</p>
+${setupSteps(key)}
       <div class="cta-row"><a class="btn primary" href="/more-mcps/">Back to the free tools</a><a class="btn" href="/contact/">Need help?</a></div>
     </div>`);
 }
