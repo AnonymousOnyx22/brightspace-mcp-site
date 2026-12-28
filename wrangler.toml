@@ -1,0 +1,7 @@
+# Cloudflare Pages project for brightspacemcp.com.
+# Build: npm run build. Deploy: npx wrangler@4 pages deploy
+name = "brightspacemcp"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+# nodejs_compat provides node:crypto (HMAC license keys) and Buffer.
+compatibility_flags = ["nodejs_compat"]

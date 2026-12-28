@@ -4,7 +4,8 @@
   "type": "module",
   "description": "brightspacemcp.com: the free student MCP hub plus optional Pro passes (Netlify Functions).",
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs"
   },
   "engines": {
     "node": ">=20"

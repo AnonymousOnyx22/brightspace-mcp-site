@@ -31,12 +31,11 @@
       <p class="lede">Questions, privacy or deleting your data. Bugs and feature ideas are best as a message here.</p>
     </div>
     <section>
-      <form name="contact" method="POST" action="/contact/sent/" data-netlify="true" netlify-honeypot="company" class="waitlist">
-        <input type="hidden" name="form-name" value="contact">
+      <form name="contact" method="POST" action="/api/contact" class="waitlist">
         <p class="hp"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
         <label>Your email, so we can reply<input type="email" name="email" required autocomplete="email"></label>
         <label>Topic<select name="topic"><option>Bug or question</option><option>Privacy or data deletion</option><option>Something else</option></select></label>
-        <label>Message<textarea name="message" rows="6" required></textarea></label>
+        <label>Message<textarea name="message" rows="6" maxlength="1500" required></textarea></label>
         <button class="btn primary" type="submit">Send</button>
       </form>
     </section>

@@ -83,6 +83,7 @@
     <section id="passes">
       <h2 class="reveal">One-time passes</h2>
       <p class="sub reveal">Pay once for the term or the year. No monthly billing and nothing to cancel.</p>
+      <p class="note" id="checkout-unavailable" hidden>Checkout isn't available right now, so nothing was charged. Please try again later.</p>
       <div class="plans">
         <div class="plan plan-pro reveal" style="--i:0">
           <h3>Semester Pass</h3>
@@ -91,7 +92,6 @@
           <div data-checkout hidden>
             <form method="POST" action="/api/checkout"><input type="hidden" name="plan" value="semester"><button class="btn primary" type="submit">Buy Semester Pass · $9 CAD</button></form>
           </div>
-          <a class="btn" href="#waitlist" data-waitlist-cta data-track="pro_click" data-track-label="semester">Get Pro news</a>
         </div>
         <div class="plan reveal" style="--i:1">
           <h3>Full-Year Pass</h3>
@@ -100,38 +100,8 @@
           <div data-checkout hidden>
             <form method="POST" action="/api/checkout"><input type="hidden" name="plan" value="year"><button class="btn primary" type="submit">Buy Full-Year Pass · $19 CAD</button></form>
           </div>
-          <a class="btn" href="#waitlist" data-waitlist-cta data-track="pro_click" data-track-label="year">Get Pro news</a>
         </div>
       </div>
-    </section>
-
-    <section id="waitlist">
-      <h2 class="reveal">Get Pro news</h2>
-      <p class="sub reveal" id="waitlist-note">Leave your email and we'll send Pro news. No payment now.</p>
-      <p class="note" id="checkout-unavailable" hidden>Checkout isn't available right now, so nothing was charged. Leave your email and we'll tell you when it is back.</p>
-      <form name="pro-waitlist" method="POST" action="/pro/thanks/" data-netlify="true" netlify-honeypot="company" class="waitlist reveal">
-        <input type="hidden" name="form-name" value="pro-waitlist">
-        <p class="hp"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
-        <label>Email<input type="email" name="email" required autocomplete="email"></label>
-        <label>Your school platform
-          <select name="lms">
-            <option>Brightspace</option>
-            <option>Canvas</option>
-            <option>Moodle</option>
-            <option>Google Classroom</option>
-            <option>Other / not sure</option>
-          </select>
-        </label>
-        <label>Pass you're interested in
-          <select name="plan">
-            <option value="semester">Semester Pass ($9 CAD, 4 months)</option>
-            <option value="year">Full-Year Pass ($19 CAD, 12 months)</option>
-            <option value="unsure">Not sure yet</option>
-          </select>
-        </label>
-        <button class="btn primary" type="submit">Send me Pro news</button>
-      </form>
-      <p class="note">We only use your email to tell you about Pro. See the <a href="/privacy/">privacy policy</a>.</p>
     </section>
 
     <section id="manage">
@@ -144,7 +114,7 @@
       <h2 class="reveal">Questions</h2>
       <details class="reveal"><summary>Do the free tools stop working without Pro?</summary><p>No. All 14 local MCP servers stay 100% free, open source and read-only, with no account and no key.</p></details>
       <details class="reveal"><summary>Is Pro a subscription?</summary><p>No. The Semester Pass ($9 CAD, 4 months) and Full-Year Pass ($19 CAD, 12 months) are one-time payments.</p></details>
-      <details class="reveal"><summary>Do I need an account?</summary><p>The free tools need no account with us. You still sign in to your school the normal way, because your courses are private. The news list only asks for an email.</p></details>
+      <details class="reveal"><summary>Do I need an account?</summary><p>The free tools need no account with us. You still sign in to your school the normal way, because your courses are private. Stripe handles the payment.</p></details>
       <details class="reveal"><summary>Do alerts work when my laptop is closed?</summary><p>Not by default. Pro runs on your computer, so alerts send while it is on and awake. If you are comfortable with Cloudflare, you can run the included relay on your own free account to keep alerts going while it is off.</p></details>
       <details class="reveal"><summary>Can it change anything at my school?</summary><p>No. The tools are read-only. They can't submit, post or change anything.</p></details>
     </section>
@@ -163,16 +133,10 @@
   if (params.get("checkout") === "unavailable") {
     var note = document.getElementById("checkout-unavailable");
     if (note) note.hidden = false;
-    var plan = params.get("plan");
-    var sel = document.querySelector("#waitlist select[name=plan]");
-    if (sel && (plan === "semester" || plan === "year")) sel.value = plan;
   }
   fetch("/api/pro-status", { headers: { accept: "application/json" } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
     if (!s || !s.checkoutEnabled) return;
     document.querySelectorAll("[data-checkout]").forEach(function (el) { el.hidden = false; });
-    document.querySelectorAll("[data-waitlist-cta]").forEach(function (el) { el.hidden = true; });
-    var note = document.getElementById("waitlist-note");
-    if (note) note.textContent = "Not ready to buy? Leave your email and we'll send Pro news. No payment now.";
   }).catch(function () {});
 })();
 </script>

@@ -101,11 +101,11 @@ test("checkout uses configured Stripe price ids when present", async () => {
   assert.equal(body.get("metadata[plan]"), "semester");
 });
 
-test("without Stripe, checkout sends students to the waitlist and status says waitlist", async () => {
+test("without Stripe, checkout sends buyers back to the passes", async () => {
   delete process.env.STRIPE_SECRET_KEY;
   const res = await post("/api/checkout", { plan: "year" });
   assert.equal(res.status, 303);
-  assert.equal(res.headers.get("location"), "https://brightspacemcp.com/pro/?checkout=unavailable&plan=year#waitlist");
+  assert.equal(res.headers.get("location"), "https://brightspacemcp.com/pro/?checkout=unavailable#passes");
   assert.equal(stripe.calls.length, 0);
   const status = await (await handler(new Request("https://brightspacemcp.com/api/pro-status"))).json();
   assert.equal(status.checkoutEnabled, false);
@@ -205,8 +205,7 @@ test("site copy, redirects and waitlist form", () => {
   assert.doesNotMatch(toml, /from = "\/pro"/);
   assert.doesNotMatch(toml, /from = "\/api\/\*"/);
   const pro = readFileSync(new URL("../pro/index.html", import.meta.url), "utf8");
-  assert.match(pro, /name="pro-waitlist"/);
-  assert.match(pro, /data-netlify="true"/);
+  assert.doesNotMatch(pro, /waitlist"|data-netlify/);
   assert.match(pro, /\$9 CAD/);
   assert.match(pro, /\$19 CAD/);
   assert.doesNotMatch(pro, /\$4 CAD/);
@@ -256,4 +255,20 @@ test("every Pro package file that installers download is on the site", async () 
   const latest = fs.readFileSync(file("brightspace-mcp-pro.tgz"));
   assert.ok(latest.length > 50_000);
   assert.ok(latest.equals(fs.readFileSync(file(`brightspace-mcp-pro-${version}.tgz`))));
+});
+
+test("Cloudflare routes read context.env, and the contact form never hides a failed send", async () => {
+  const { onRequest: status } = await import("../functions/api/pro-status.js");
+  const { onRequest: send } = await import("../functions/api/contact.js");
+  const on = { STRIPE_SECRET_KEY: "sk_test_x", LICENSE_SECRET: "y".repeat(32) };
+  const get = () => new Request("https://brightspacemcp.com/api/pro-status");
+  assert.equal((await (await status({ request: get(), env: on })).json()).checkoutEnabled, true);
+  const form = (fields) => new Request("https://brightspacemcp.com/api/contact", { method: "POST", body: new URLSearchParams(fields) });
+  const failed = await send({ request: form({ email: "a@b.co", message: "<b>hi</b>" }), env: {} });
+  assert.equal(failed.status, 502);
+  const html = await failed.text();
+  assert.ok(html.includes("was not sent") && html.includes("&lt;b&gt;hi") && !html.includes("<b>hi</b>"));
+  assert.equal((await send({ request: form({ email: "nope", message: "hi" }), env: {} })).status, 400);
+  assert.equal((await send({ request: new Request("https://brightspacemcp.com/api/contact"), env: {} })).status, 405);
+  (await import("../netlify/lib/pro.mjs")).useEnv(undefined);
 });

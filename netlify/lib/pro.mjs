@@ -6,12 +6,19 @@
 // active while the payment is paid, not refunded, and now < expiresAt
 // (4 months for the Semester Pass, 12 months for the Full-Year Pass).
 //
-// Without STRIPE_SECRET_KEY the site runs in waitlist mode: /pro/ shows the
-// Netlify Forms early-access list and /api/checkout sends people back to it.
+// Without STRIPE_SECRET_KEY, /api/checkout sends buyers back to /pro/, which says
+// checkout is unavailable.
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+// Cloudflare Pages passes settings as context.env, so its routes call useEnv first.
+let boundEnv;
+export function useEnv(bindings) {
+  boundEnv = bindings;
+}
+
 export function env(name, fallback = "") {
-  return (globalThis.Netlify?.env?.get?.(name) ?? process.env[name] ?? fallback).trim();
+  const bound = typeof boundEnv?.[name] === "string" ? boundEnv[name] : undefined;
+  return (bound ?? globalThis.Netlify?.env?.get?.(name) ?? globalThis.process?.env?.[name] ?? fallback).trim();
 }
 
 const publicUrl = () => env("PUBLIC_URL", "https://brightspacemcp.com").replace(/\/$/, "");
@@ -134,7 +141,7 @@ const periodEnd = (sub) => sub.current_period_end ?? sub.items?.data?.[0]?.curre
 
 // ---------- responses ----------
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const HEADERS = { "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" };
 
 const json = (body, status = 200) =>
@@ -142,7 +149,7 @@ const json = (body, status = 200) =>
 
 const redirect = (url, status = 303) => new Response(null, { status, headers: { location: url, ...HEADERS } });
 
-function page(title, body, status = 200) {
+export function page(title, body, status = 200) {
   return new Response(`<!doctype html>
 <html lang="en">
 <head>
@@ -172,7 +179,7 @@ ${body}
 const problem = (title, message, status = 400) =>
   page(title, `<div class="hero"><h1>${esc(title)}</h1><p class="lede">${message}</p><a class="btn" href="/pro/">Back to Pro</a></div>`, status);
 
-async function readBody(req) {
+export async function readBody(req) {
   const type = req.headers.get("content-type") || "";
   if (type.includes("application/json")) return req.json().catch(() => ({}));
   return Object.fromEntries(new URLSearchParams(await req.text()));
@@ -221,7 +228,7 @@ export async function proStatus() {
 export async function checkout(req) {
   const body = await readBody(req);
   const plan = PLANS[String(body.plan ?? "semester")] ?? PLANS.semester;
-  if (!checkoutEnabled()) return redirect(`${publicUrl()}/pro/?checkout=unavailable&plan=${plan.id}#waitlist`);
+  if (!checkoutEnabled()) return redirect(`${publicUrl()}/pro/?checkout=unavailable#passes`);
   const priceId = env(plan.priceEnv);
   const lineItem = priceId
     ? { price: priceId, quantity: 1 }
@@ -245,7 +252,7 @@ export async function checkout(req) {
     });
     return redirect(session.url);
   } catch (error) {
-    return problem("Checkout isn't available", `${esc(error.message)} You can join the <a href="/pro/#waitlist">early-access list</a> instead.`, 503);
+    return problem("Checkout isn't available", `${esc(error.message)} Please try again later, or use the <a href="/contact/">contact form</a>.`, 503);
   }
 }
 
