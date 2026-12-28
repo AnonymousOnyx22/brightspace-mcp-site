@@ -127,6 +127,7 @@ test("activation page shows the pass key only for a paid checkout", async () => 
   const html = await ok.text();
   assert.ok(html.includes(licenseKeyForSession("cs_done")));
   assert.ok(html.includes("Semester Pass"));
+  assert.ok(html.includes(`https://brightspacemcp.com/pro/brightspace-mcp-pro.tgz setup --key ${licenseKeyForSession("cs_done")}`));
   assert.equal((await handler(new Request("https://brightspacemcp.com/pro/activate?session_id=cs_open"))).status, 402);
   assert.equal((await handler(new Request("https://brightspacemcp.com/pro/activate?session_id=<script>"))).status, 400);
 });
@@ -209,7 +210,8 @@ test("site copy, redirects and waitlist form", () => {
   assert.match(pro, /\$9 CAD/);
   assert.match(pro, /\$19 CAD/);
   assert.doesNotMatch(pro, /\$4 CAD/);
-  assert.match(pro, /Discord DM, ntfy or email/);
+  assert.match(pro, /Discord, ntfy or email/);
+  assert.doesNotMatch(pro, /early access|24\/7|hosted live calendar/i);
   const more = readFileSync(new URL("../more-mcps/index.html", import.meta.url), "utf8");
   assert.equal((more.match(/class="card"/g) || []).length, 14);
   assert.match(more, /100% free, open source and read-only/);
@@ -245,4 +247,13 @@ test("Brightspace deep-dive and school pages still exist", () => {
   for (const f of ["../brightspace-mcp/index.html", "../schools/index.html", "../schools/waterloo/index.html"]) {
     assert.ok(readFileSync(new URL(f, import.meta.url), "utf8").includes("Brightspace"), f);
   }
+});
+
+test("every Pro package file that installers download is on the site", async () => {
+  const fs = await import("node:fs");
+  const file = (name) => new URL(`../pro/${name}`, import.meta.url);
+  const { version } = JSON.parse(fs.readFileSync(file("version.json"), "utf8"));
+  const latest = fs.readFileSync(file("brightspace-mcp-pro.tgz"));
+  assert.ok(latest.length > 50_000);
+  assert.ok(latest.equals(fs.readFileSync(file(`brightspace-mcp-pro-${version}.tgz`))));
 });

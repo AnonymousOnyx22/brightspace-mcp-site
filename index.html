@@ -83,7 +83,7 @@
     {"@type": "Question", "name": "Is my password saved?", "acceptedAnswer": {"@type": "Answer", "text": "No. With browser sign-in you type your password into your school's own sign-in page. Only the session is kept, on your own computer."}},
     {"@type": "Question", "name": "Can it submit work or change anything at my school?", "acceptedAnswer": {"@type": "Answer", "text": "No. The school tools are read-only."}},
     {"@type": "Question", "name": "Which AI apps does it work with?", "acceptedAnswer": {"@type": "Answer", "text": "Claude Desktop, Claude Code, ChatGPT, Cursor, VS Code with GitHub Copilot, Windsurf, Codex, Gemini CLI, Cline, Zed, LM Studio and any other app that supports MCP."}},
-    {"@type": "Question", "name": "Does it cost anything?", "acceptedAnswer": {"@type": "Answer", "text": "All 14 local MCP servers are free and open source, with no account and no subscription. Optional Pro passes add 24/7 phone alerts and a hosted live calendar feed: $9 CAD for a semester or $19 CAD for a year, one-time."}}
+    {"@type": "Question", "name": "Does it cost anything?", "acceptedAnswer": {"@type": "Answer", "text": "All 14 local MCP servers are free and open source, with no account and no subscription. Optional Pro passes add deadline alerts, a live calendar and sorted course files: $9 CAD for a semester or $19 CAD for a year, one-time."}}
   ]
 }
 </script>
@@ -234,7 +234,7 @@
     <section id="pricing">
       <p class="eyebrow reveal">Free and Pro</p>
       <h2 class="reveal">Free and open source locally. Pro is optional.</h2>
-      <p class="sub reveal">All 14 local MCP servers are free. Pro is an optional add-on for cloud features that keep working when your laptop is closed.</p>
+      <p class="sub reveal">All 14 local MCP servers are free. Pro is an optional add-on that runs quietly in the background on your computer.</p>
       <div class="plans">
         <div class="plan reveal" style="--i:0">
           <h3>Free</h3>
@@ -248,15 +248,15 @@
           <a class="btn primary" href="#setup">Get it free</a>
         </div>
         <div class="plan plan-pro reveal" style="--i:1">
-          <h3>Pro (optional, early access)</h3>
+          <h3>Pro (optional)</h3>
           <p class="price">$9 CAD <small>Semester Pass · 4 months · one-time</small></p>
           <ul>
-            <li>24/7 submission-aware phone alerts by Discord DM, ntfy or email</li>
-            <li>Works when your laptop is closed</li>
+            <li>Deadline and grade alerts by Discord, ntfy or email</li>
+            <li>Skips work you already handed in</li>
             <li>Hosted live calendar feed that auto-syncs</li>
             <li>Or $19 CAD Year Pass, 12 months, one-time</li>
           </ul>
-          <a class="btn" href="/pro/" data-track="pro_click" data-track-label="home_pricing">See Pro or join the waitlist</a>
+          <a class="btn" href="/pro/" data-track="pro_click" data-track-label="home_pricing">See Pro</a>
         </div>
       </div>
     </section>
@@ -267,7 +267,7 @@
       <details class="reveal" open><summary>Which school platforms work?</summary><p>Brightspace, Canvas, Moodle and Google Classroom. Brightspace and Canvas setup opens a normal browser window, so school sign-ins like Microsoft, Duo, Okta and Shibboleth work. Brightspace schools include Purdue, SUNY, CUNY, Waterloo, McGill, Ottawa, Western and TU Delft. See the <a href="/schools/">school pages</a>.</p></details>
       <details class="reveal"><summary>Is my password saved?</summary><p>No. With browser sign-in you type your password into your school's own sign-in page. Only the session is kept, on your own computer.</p></details>
       <details class="reveal"><summary>Can it submit work or change anything?</summary><p>No. The school tools are read-only.</p></details>
-      <details class="reveal"><summary>Does it cost anything?</summary><p>All 14 local MCP servers are free and open source, with no account, no key and no subscription. Pro is optional: a one-time $9 CAD Semester Pass or $19 CAD Year Pass for 24/7 phone alerts and a hosted live calendar feed. See <a href="/pro/">Pro</a>.</p></details>
+      <details class="reveal"><summary>Does it cost anything?</summary><p>All 14 local MCP servers are free and open source, with no account, no key and no subscription. Pro is optional: a one-time $9 CAD Semester Pass or $19 CAD Year Pass for deadline alerts, a live calendar and sorted course files. See <a href="/pro/">Pro</a>.</p></details>
       <details class="reveal"><summary>Where did Brightspace MCP go?</summary><p>It's still here, and still free. The Brightspace guide is at <a href="/brightspace-mcp/">What is Brightspace MCP?</a>, with setup help for <a href="/claude/">Claude</a> and <a href="/chatgpt/">ChatGPT</a>.</p></details>
       <details class="reveal"><summary>Something isn't working</summary><p>For Brightspace, run <code>npx -y brightspace-d2l-mcp doctor</code>. For Canvas, run <code>npx canvas-lms-student-mcp doctor</code>. Or <a href="/contact/">contact us</a>.</p></details>
       </div>
